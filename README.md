@@ -1,4 +1,4 @@
-# DupFind
+# LaserBlade Pro Duplicate Finder
 
 A duplicate **file** and **folder** finder and cleaner for **Windows** and **Debian-based
 Linux**, built with **Qt 6 (Widgets)** and **C++**.
