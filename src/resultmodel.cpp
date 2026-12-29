@@ -256,6 +256,16 @@ QVariant FileDupModel::data(const QModelIndex &index, int role) const
         if (col == ColDelete)
             return QVariant(static_cast<int>(m_checks.at(static_cast<std::size_t>(row))));
         return {};
+    case Qt::UserRole:
+        switch (col) {
+        case ColDelete:   return static_cast<int>(m_checks.at(static_cast<std::size_t>(row)));
+        case ColGroup:    return static_cast<qulonglong>(r.group);
+        case ColSize:     return static_cast<qulonglong>(r.size);
+        case ColModified: return static_cast<qlonglong>(r.mtime);
+        case ColRole:     return isKeepRow(row) ? QStringLiteral("keep") : QStringLiteral("copy");
+        case ColPath:     return r.path;
+        default:          return {};
+        }
     case Qt::ToolTipRole:
         if (col == ColPath)
             return r.path;
@@ -447,6 +457,15 @@ QVariant FolderDupModel::data(const QModelIndex &index, int role) const
         if (col == ColDelete)
             return QVariant(static_cast<int>(m_checks.at(static_cast<std::size_t>(row))));
         return {};
+    case Qt::UserRole:
+        switch (col) {
+        case ColDelete:    return static_cast<int>(m_checks.at(static_cast<std::size_t>(row)));
+        case ColGroup:     return static_cast<qulonglong>(r.group);
+        case ColTotalSize: return static_cast<qulonglong>(r.totalSize);
+        case ColFiles:     return static_cast<qulonglong>(r.fileCount);
+        case ColPath:      return r.path;
+        default:           return {};
+        }
     case Qt::ToolTipRole:
         if (col == ColPath)
             return r.path;

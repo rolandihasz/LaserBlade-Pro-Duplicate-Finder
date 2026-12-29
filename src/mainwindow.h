@@ -9,6 +9,7 @@ class QComboBox;
 class QLabel;
 class QProgressBar;
 class QPushButton;
+class QSortFilterProxyModel;
 class QTableView;
 class QTabWidget;
 class QThread;
@@ -86,11 +87,13 @@ private:
     QLabel       *m_reclaimLabel  = nullptr;
 
     // Views.
-    QTabWidget     *m_tabs        = nullptr;
-    QTableView     *m_fileView   = nullptr;
-    QTableView     *m_folderView = nullptr;
-    FileDupModel   *m_fileModel  = nullptr;
-    FolderDupModel *m_folderModel = nullptr;
+    QTabWidget            *m_tabs        = nullptr;
+    QTableView            *m_fileView    = nullptr;
+    QTableView            *m_folderView  = nullptr;
+    FileDupModel          *m_fileModel   = nullptr;
+    FolderDupModel        *m_folderModel = nullptr;
+    QSortFilterProxyModel *m_fileProxy   = nullptr;
+    QSortFilterProxyModel *m_folderProxy = nullptr;
 };
 
 } // namespace dupfind

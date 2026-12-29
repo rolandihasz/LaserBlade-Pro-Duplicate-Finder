@@ -22,6 +22,7 @@
 #include <QProgressBar>
 #include <QPushButton>
 #include <QRunnable>
+#include <QSortFilterProxyModel>
 #include <QTableView>
 #include <QTabWidget>
 #include <QThread>
@@ -305,11 +306,17 @@ void MainWindow::setupUi()
     m_tabs = new QTabWidget;
 
     // Duplicate files tab.
-    m_fileModel = new FileDupModel;
+    m_fileModel = new FileDupModel(this);
+    m_fileProxy = new QSortFilterProxyModel(this);
+    m_fileProxy->setSourceModel(m_fileModel);
+    m_fileProxy->setSortRole(Qt::UserRole);
+    m_fileProxy->setSortCaseSensitivity(Qt::CaseInsensitive);
+    m_fileProxy->setDynamicSortFilter(false); // keep rows in place when toggling checkboxes
+
     m_fileView  = new QTableView;
-    m_fileView->setModel(m_fileModel);
+    m_fileView->setModel(m_fileProxy);
     m_fileView->setSelectionBehavior(QAbstractItemView::SelectRows);
-    m_fileView->setSortingEnabled(true); // click headers to sort by size/date/etc.
+    m_fileView->setSortingEnabled(true);
     m_fileView->horizontalHeader()->setStretchLastSection(true);
     m_fileView->verticalHeader()->setVisible(false);
     m_fileView->setAlternatingRowColors(true);
@@ -318,6 +325,7 @@ void MainWindow::setupUi()
     m_fileView->setColumnWidth(FileDupModel::ColSize,     90);
     m_fileView->setColumnWidth(FileDupModel::ColModified, 120);
     m_fileView->setColumnWidth(FileDupModel::ColRole,     60);
+    m_fileView->sortByColumn(FileDupModel::ColGroup, Qt::AscendingOrder);
 
     auto *fileBtnRow = new QWidget;
     auto *fileBtnLayout = new QHBoxLayout(fileBtnRow);
@@ -342,11 +350,17 @@ void MainWindow::setupUi()
     m_tabs->addTab(fileTab, tr("Duplicate files"));
 
     // Same-size folders tab.
-    m_folderModel = new FolderDupModel;
+    m_folderModel = new FolderDupModel(this);
+    m_folderProxy = new QSortFilterProxyModel(this);
+    m_folderProxy->setSourceModel(m_folderModel);
+    m_folderProxy->setSortRole(Qt::UserRole);
+    m_folderProxy->setSortCaseSensitivity(Qt::CaseInsensitive);
+    m_folderProxy->setDynamicSortFilter(false); // keep rows in place when toggling checkboxes
+
     m_folderView  = new QTableView;
-    m_folderView->setModel(m_folderModel);
+    m_folderView->setModel(m_folderProxy);
     m_folderView->setSelectionBehavior(QAbstractItemView::SelectRows);
-    m_folderView->setSortingEnabled(true); // click headers to sort by size/count/etc.
+    m_folderView->setSortingEnabled(true);
     m_folderView->horizontalHeader()->setStretchLastSection(true);
     m_folderView->verticalHeader()->setVisible(false);
     m_folderView->setAlternatingRowColors(true);
@@ -354,6 +368,7 @@ void MainWindow::setupUi()
     m_folderView->setColumnWidth(FolderDupModel::ColGroup,     64);
     m_folderView->setColumnWidth(FolderDupModel::ColTotalSize, 110);
     m_folderView->setColumnWidth(FolderDupModel::ColFiles,     70);
+    m_folderView->sortByColumn(FolderDupModel::ColGroup, Qt::AscendingOrder);
 
     auto *folderBtnRow = new QWidget;
     auto *folderBtnLayout = new QHBoxLayout(folderBtnRow);
@@ -421,13 +436,13 @@ void MainWindow::setupUi()
     // Double-click opens the location — safe: file rows open their containing
     // folder, folder rows open the folder itself (never launches a binary).
     connect(m_fileView, &QTableView::doubleClicked, this, [this](const QModelIndex &idx) {
-        const int row = idx.row();
+        const int row = m_fileProxy->mapToSource(idx).row();
         if (row < 0 || row >= m_fileModel->rowCount())
             return;
         QDesktopServices::openUrl(QUrl::fromLocalFile(QFileInfo(m_fileModel->recordAt(row).path).absolutePath()));
     });
     connect(m_folderView, &QTableView::doubleClicked, this, [this](const QModelIndex &idx) {
-        const int row = idx.row();
+        const int row = m_folderProxy->mapToSource(idx).row();
         if (row < 0 || row >= m_folderModel->rowCount())
             return;
         QDesktopServices::openUrl(QUrl::fromLocalFile(m_folderModel->recordAt(row).path));
